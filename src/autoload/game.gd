@@ -3,9 +3,14 @@ extends Node
 ## Owns the game state and drives the simulation clock.
 ##
 ## This is the only place that mutates GameState during play. UI code reads
-## `Game.state` and reacts to signals on `Events`; it must not write to it.
+## `Game.state` / `Game.session` and reacts to signals on `Events`; it must
+## never write to them.
 
+## Persistent state. Saved and restored.
 var state: GameState
+
+## Statistics for this session only. Deliberately not saved.
+var session: SessionStats = SessionStats.new()
 
 var _tick_carry: float = 0.0
 var _autosave_timer: float = 0.0
@@ -32,6 +37,7 @@ func _process(delta: float) -> void:
 	# Never simulate a huge jump in one frame (window dragged, breakpoint, ...).
 	var step: float = minf(delta, Balance.MAX_CATCHUP_SECONDS)
 	_tick_carry = Simulation.advance(state, _tick_carry + step)
+	Simulation.refresh_session(state, session, state.elapsed_time)
 	Events.state_changed.emit(state)
 
 
@@ -41,10 +47,29 @@ func _notification(what: int) -> void:
 			SaveSystem.save_state(state)
 
 
-## Wipes the save and starts over. Exposed for debugging and, later, the UI.
+## Command: the player pressed a key. The UI reports WHAT was pressed and
+## Simulation decides what it is worth, so rules never leak into the UI.
+func key_pressed(kind: TypingInput.Kind) -> void:
+	if state == null:
+		return
+	Simulation.apply_key_press(state, session, kind)
+	Events.state_changed.emit(state)
+
+
+## Command: the player tried to buy an upgrade. Silently does nothing when it
+## is unaffordable or already owned; Simulation is the judge.
+func buy_upgrade(upgrade_id: StringName) -> void:
+	if state == null:
+		return
+	if Simulation.buy_upgrade(state, upgrade_id):
+		Events.state_changed.emit(state)
+
+
+## Wipes the save and starts over, including the session statistics.
 func reset() -> void:
 	SaveSystem.delete_save()
 	state = GameState.new()
+	session = SessionStats.new()
 	_tick_carry = 0.0
 	Events.game_loaded.emit(state, 0.0)
 	Events.state_changed.emit(state)

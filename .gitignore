@@ -1,0 +1,18 @@
+# Godot 4+ engine cache and generated files
+.godot/
+/android/
+
+# Exported builds
+/build/
+/export/
+*.exe
+*.pck
+*.zip
+
+# Export presets can contain signing keys and store credentials
+export_presets.cfg
+
+# Editor / OS noise
+*.tmp
+Thumbs.db
+.DS_Store

@@ -20,3 +20,12 @@ static func advance(state: GameState, seconds: float) -> float:
 		tick(state, Balance.SECONDS_PER_TICK)
 		remaining -= Balance.SECONDS_PER_TICK
 	return remaining
+
+
+## Reward the player for characters they actually typed. Typing is currently
+## the only source of income.
+static func type_characters(state: GameState, count: int) -> void:
+	if count <= 0:
+		return
+	state.characters_typed += count
+	state.money += Balance.MONEY_PER_CHARACTER * float(count)

@@ -41,6 +41,15 @@ func _notification(what: int) -> void:
 			SaveSystem.save_state(state)
 
 
+## Command: the player typed `count` characters. The UI calls this instead of
+## touching GameState, so the rules stay in Simulation.
+func type_characters(count: int) -> void:
+	if state == null:
+		return
+	Simulation.type_characters(state, count)
+	Events.state_changed.emit(state)
+
+
 ## Wipes the save and starts over. Exposed for debugging and, later, the UI.
 func reset() -> void:
 	SaveSystem.delete_save()

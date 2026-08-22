@@ -18,3 +18,6 @@ const MAX_OFFLINE_SECONDS: float = 12.0 * 60.0 * 60.0
 
 ## How often the game autosaves, in seconds.
 const AUTOSAVE_INTERVAL: float = 30.0
+
+## Money earned per character the player actually types.
+const MONEY_PER_CHARACTER: float = 1.0
